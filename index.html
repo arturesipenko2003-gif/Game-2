@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💖 Игра для тебя</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+            background: #ffe6f0;
+            background: -webkit-linear-gradient(145deg, #ffe6f0 0%, #ffccdd 100%);
+            background: linear-gradient(145deg, #ffe6f0 0%, #ffccdd 100%);
+            min-height: 100vh;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 15px;
+            margin: 0;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(200, 50, 80, 0.2);
+            padding: 30px 20px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        h1 {
+            font-size: 1.8rem;
+            color: #a11f4b;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            color: #b34a6a;
+            font-size: 0.95rem;
+            margin-bottom: 18px;
+        }
+
+        .heart-start {
+            background: none;
+            border: none;
+            font-size: 4rem;
+            cursor: pointer;
+            -webkit-transition: 0.2s;
+            transition: 0.2s;
+            -webkit-animation: pulse 2s infinite;
+            animation: pulse 2s infinite;
+            margin: 5px 0 10px;
+            padding: 10px 20px;
+        }
+        .heart-start:active {
+            -webkit-transform: scale(0.9);
+            transform: scale(0.9);
+        }
+        @-webkit-keyframes pulse {
+            0% { -webkit-transform: scale(1); transform: scale(1); }
+            50% { -webkit-transform: scale(1.06); transform: scale(1.06); }
+            100% { -webkit-transform: scale(1); transform: scale(1); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        .game-area {
+            display: none;
+            margin-top: 15px;
+        }
+        .game-area.active {
+            display: block;
+        }
+
+        .question-wrapper {
+            display: none;
+            -webkit-animation: fadeSlide 0.5s ease;
+            animation: fadeSlide 0.5s ease;
+            margin-bottom: 12px;
+        }
+        .question-wrapper.show {
+            display: block;
+        }
+        @-webkit-keyframes fadeSlide {
+            0% { opacity: 0; -webkit-transform: translateY(20px); transform: translateY(20px); }
+            100% { opacity: 1; -webkit-transform: translateY(0); transform: translateY(0); }
+        }
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-box {
+            background: white;
+            padding: 20px 16px 18px;
+            border-radius: 30px;
+            box-shadow: 0 6px 20px rgba(180, 60, 90, 0.08);
+            border: 1px solid #fff3f6;
+        }
+        .q-text {
+            font-weight: 700;
+            color: #2d1420;
+            font-size: 1.05rem;
+            margin-bottom: 14px;
+            display: block;
+            line-height: 1.4;
+        }
+        .options {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .option-btn {
+            background: #fcecf2;
+            border: 2px solid #f5c0d0;
+            color: #4d1f2e;
+            padding: 10px 14px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            -webkit-transition: 0.12s;
+            transition: 0.12s;
+            -webkit-box-flex: 1;
+            -webkit-flex: 1 0 auto;
+            flex: 1 0 auto;
+            max-width: 170px;
+            min-width: 80px;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .option-btn:active {
+            -webkit-transform: scale(0.95);
+            transform: scale(0.95);
+            background: #ffd9e6;
+        }
+        .option-btn:disabled {
+            opacity: 0.5;
+            -webkit-transform: none;
+            transform: none;
+            pointer-events: none;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #a11f4b;
+            min-height: 2.2rem;
+            padding: 8px 12px;
+            border-radius: 30px;
+            background: rgba(255, 220, 235, 0.4);
+            display: none;
+            line-height: 1.3;
+        }
+        .feedback.show {
+            display: block;
+            -webkit-animation: fadeSlide 0.4s ease;
+            animation: fadeSlide 0.4s ease;
+        }
+
+        .final-screen {
+            display: none;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 28px 16px 25px;
+            border-radius: 40px;
+            border: 3px solid #f5b0c8;
+            box-shadow: 0 8px 25px rgba(200, 50, 80, 0.12);
+        }
+        .final-screen.show {
+            display: block;
+            -webkit-animation: fadeSlide 0.6s ease;
+            animation: fadeSlide 0.6s ease;
+        }
+        .final-screen .big-hearts {
+            font-size: 2.8rem;
+            display: block;
+            letter-spacing: 6px;
+        }
+        .final-screen h2 {
+            color: #7a1a3a;
+            margin: 10px 0 6px;
+            font-size: 1.5rem;
+        }
+        .final-screen .main-message {
+            font-size: 1.25rem;
+            color: #4d1a2b;
+            font-weight: 600;
+            line-height: 1.6;
+            margin: 12px 0;
+        }
+        .final-screen .main-message span {
+            color: #a11f4b;
+        }
+        .final-screen .kisses {
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            margin-top: 8px;
+            display: block;
+        }
+        .final-screen p {
+            font-size: 0.95rem;
+            color: #5d2a3b;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        .footer-note {
+            margin-top: 16px;
+            font-size: 0.65rem;
+            color: #9d6a7a;
+            opacity: 0.6;
+        }
+        .reset-btn {
+            margin-top: 16px;
+            background: transparent;
+            border: 2px solid #c44a6a;
+            color: #a11f4b;
+            padding: 8px 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            -webkit-transition: 0.2s;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .reset-btn:active {
+            background: #c44a6a;
+            color: white;
+        }
+
+        @media (max-width: 400px) {
+            .card { padding: 20px 14px; }
+            h1 { font-size: 1.5rem; }
+            .q-text { font-size: 0.95rem; }
+            .option-btn { font-size: 0.8rem; padding: 8px 12px; min-width: 70px; }
+            .final-screen .main-message { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <h1>💌 Привет, любимая</h1>
+    <div class="subtitle">Нажми на сердечко — начнём игру</div>
+
+    <button class="heart-start" id="startBtn">❤️</button>
+
+    <div class="game-area" id="gameArea">
+
+        <!-- ВОПРОС 1 -->
+        <div class="question-wrapper" id="q1">
+            <div class="question-box">
+                <span class="q-text">🌅 О чём я думаю, когда встаю по утрам?</span>
+                <div class="options">
+                    <button class="option-btn" data-q="1">💭 О тебе</button>
+                    <button class="option-btn" data-q="1">👀 О твоих глазах</button>
+                    <button class="option-btn" data-q="1">🌹 О первой встрече</button>
+                    <button class="option-btn" data-q="1">😊 О твоей улыбке</button>
+                </div>
+                <div class="feedback" id="feedback1"></div>
+            </div>
+        </div>
+
+        <!-- ВОПРОС 2 -->
+        <div class="question-wrapper" id="q2">
+            <div class="question-box">
+                <span class="q-text">☕ Что я чувствую, когда мы вместе?</span>
+                <div class="options">
+                    <button class="option-btn" data-q="2">🔥 Тепло</button>
+                    <button class="option-btn" data-q="2">🏠 Уют</button>
+                    <button class="option-btn" data-q="2">✨ Счастье</button>
+                    <button class="option-btn" data-q="2">💖 Что я дома</button>
+                </div>
+                <div class="feedback" id="feedback2"></div>
+            </div>
+        </div>
+
+        <!-- ВОПРОС 3 -->
+        <div class="question-wrapper" id="q3">
+            <div class="question-box">
+                <span class="q-text">🌟 Одно слово, которое я хочу сказать тебе каждое утро?</span>
+                <div class="options">
+                    <button class="option-btn" data-q="3">❤️ Люблю</button>
+                    <button class="option-btn" data-q="3">🌸 Ты моя</button>
+                    <button class="option-btn" data-q="3">🙏 Спасибо</button>
+                    <button class="option-btn" data-q="3">🌟 Ты — чудо</button>
+                </div>
+                <div class="feedback" id="feedback3"></div>
+            </div>
+        </div>
+
+        <!-- ВОПРОС 4 -->
+        <div class="question-wrapper" id="q4">
+            <div class="question-box">
+                <span class="q-text">🌙 Что я делаю перед сном, чтобы чувствовать тебя рядом?</span>
+                <div class="options">
+                    <button class="option-btn" data-q="4">📸 Смотрю фото</button>
+                    <button class="option-btn" data-q="4">💭 Вспоминаю день</button>
+                    <button class="option-btn" data-q="4">💌 Пишу тебе</button>
+                    <button class="option-btn" data-q="4">🌙 Думаю о тебе</button>
+                </div>
+                <div class="feedback" id="feedback4"></div>
+            </div>
+        </div>
+
+        <!-- ВОПРОС 5 -->
+        <div class="question-wrapper" id="q5">
+            <div class="question-box">
+                <span class="q-text">💫 Что для меня самое важное в нашей любви?</span>
+                <div class="options">
+                    <button class="option-btn" data-q="5">😊 Твоя улыбка</button>
+                    <button class="option-btn" data-q="5">💎 Твоя душа</button>
+                    <button class="option-btn" data-q="5">⏳ Каждый миг</button>
+                    <button class="option-btn" data-q="5">💖 Ты сама</button>
+                </div>
+                <div class="feedback" id="feedback5"></div>
+            </div>
+        </div>
+
+        <!-- ФИНАЛ -->
+        <div class="final-screen" id="finalScreen">
+            <span class="big-hearts">💗❤️💗❤️💗</span>
+            <h2>Ты прошла все вопросы!</h2>
+            <div class="main-message">
+                <span>💖 Любимая, очень люблю тебя! 💖</span><br>
+                Ты для меня — <span>целая вселенная</span> 🌌
+            </div>
+            <span class="kisses">💋💋💋 ❤️❤️❤️ 💋💋💋</span>
+            <p>Каждый твой ответ — правильный,<br>потому что <strong>ты</strong> — моё самое правильное решение.</p>
+            <button class="reset-btn" id="resetBtn">🔄 Пройти заново</button>
+        </div>
+
+    </div>
+
+    <div class="footer-note">* выбери вариант — и перейдём к следующему</div>
+</div>
+
+<script>
+    (function() {
+        // Полная совместимость с iPhone
+        var startBtn = document.getElementById('startBtn');
+        var gameArea = document.getElementById('gameArea');
+        var finalScreen = document.getElementById('finalScreen');
+        var resetBtn = document.getElementById('resetBtn');
+
+        var q1 = document.getElementById('q1');
+        var q2 = document.getElementById('q2');
+        var q3 = document.getElementById('q3');
+        var q4 = document.getElementById('q4');
+        var q5 = document.getElementById('q5');
+
+        var f1 = document.getElementById('feedback1');
+        var f2 = document.getElementById('feedback2');
+        var f3 = document.getElementById('feedback3');
+        var f4 = document.getElementById('feedback4');
+        var f5 = document.getElementById('feedback5');
+
+        var currentQ = 1;
+        var gameStarted = false;
+
+        function showQuestion(num) {
+            if (num === 1) { q1.classList.add('show'); f1.classList.remove('show'); f1.textContent = ''; }
+            if (num === 2) { q2.classList.add('show'); f2.classList.remove('show'); f2.textContent = ''; }
+            if (num === 3) { q3.classList.add('show'); f3.classList.remove('show'); f3.textContent = ''; }
+            if (num === 4) { q4.classList.add('show'); f4.classList.remove('show'); f4.textContent = ''; }
+            if (num === 5) { q5.classList.add('show'); f5.classList.remove('show'); f5.textContent = ''; }
+        }
+
+        function goToNext(current) {
+            if (current === 1) { showQuestion(2); currentQ = 2; }
+            else if (current === 2) { showQuestion(3); currentQ = 3; }
+            else if (current === 3) { showQuestion(4); currentQ = 4; }
+            else if (current === 4) { showQuestion(5); currentQ = 5; }
+            else if (current === 5) {
+                finalScreen.classList.add('show');
+                setTimeout(function() {
+                    finalScreen.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 400);
+            }
+        }
+
+        // Обработка кнопок вариантов
+        var allOptions = document.querySelectorAll('.option-btn');
+        for (var i = 0; i < allOptions.length; i++) {
+            (function(btn) {
+                btn.addEventListener('click', function() {
+                    var qNum = parseInt(this.getAttribute('data-q'));
+                    var feedbackEl = null;
+                    if (qNum === 1) feedbackEl = f1;
+                    else if (qNum === 2) feedbackEl = f2;
+                    else if (qNum === 3) feedbackEl = f3;
+                    else if (qNum === 4) feedbackEl = f4;
+                    else if (qNum === 5) feedbackEl = f5;
+
+                    if (!feedbackEl) return;
+                    if (feedbackEl.classList.contains('show')) return;
+                    if (qNum !== currentQ) return;
+
+                    var message = '';
+                    if (qNum === 1) {
+                        message = '💯 Ты права! Я думаю именно о тебе ❤️';
+                    } else if (qNum === 2) {
+                        message = '🔥 Да! С тобой всё становится волшебным ☕';
+                    } else if (qNum === 3) {
+                        message = '💖 Ты угадала! Ты — моё чудо 🌟';
+                    } else if (qNum === 4) {
+                        message = '🌙 Ты читаешь мои мысли! Я всегда думаю о тебе ❤️';
+                    } else if (qNum === 5) {
+                        message = '💎 Самое важное — это ты. Вся ты! 💖';
+                    }
+                    feedbackEl.textContent = message;
+                    feedbackEl.classList.add('show');
+
+                    var parentBox = this.parentNode.parentNode;
+                    var btns = parentBox.querySelectorAll('.option-btn');
+                    for (var j = 0; j < btns.length; j++) {
+                        btns[j].disabled = true;
+                        btns[j].style.opacity = '0.6';
+                    }
+
+                    setTimeout(function() {
+                        goToNext(qNum);
+                    }, 1300);
+                });
+            })(allOptions[i]);
+        }
+
+        // Старт
+        function startGame() {
+            if (!gameStarted) {
+                gameStarted = true;
+                gameArea.classList.add('active');
+                showQuestion(1);
+                currentQ = 1;
+                startBtn.textContent = '💖';
+                startBtn.style.animation = 'none';
+                setTimeout(function() {
+                    startBtn.style.animation = 'pulse 2s infinite';
+                }, 10);
+                finalScreen.classList.remove('show');
+
+                // Сброс всех кнопок
+                var allBtns = document.querySelectorAll('.option-btn');
+                for (var i = 0; i < allBtns.length; i++) {
+                    allBtns[i].disabled = false;
+                    allBtns[i].style.opacity = '1';
+                }
+                f1.classList.remove('show'); f1.textContent = '';
+                f2.classList.remove('show'); f2.textContent = '';
+                f3.classList.remove('show'); f3.textContent = '';
+                f4.classList.remove('show'); f4.textContent = '';
+                f5.classList.remove('show'); f5.textContent = '';
+
+                q2.classList.remove('show');
+                q3.classList.remove('show');
+                q4.classList.remove('show');
+                q5.classList.remove('show');
+                q1.classList.add('show');
+            } else {
+                gameArea.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        startBtn.addEventListener('click', startGame);
+        startBtn.addEventListener('touchstart', function(e) {
+            if (!gameStarted) {
+                e.preventDefault();
+                startGame();
+            }
+        });
+
+        // Сброс
+        resetBtn.addEventListener('click', function() {
+            finalScreen.classList.remove('show');
+            q1.classList.remove('show');
+            q2.classList.remove('show');
+            q3.classList.remove('show');
+            q4.classList.remove('show');
+            q5.classList.remove('show');
+            f1.classList.remove('show'); f1.textContent = '';
+            f2.classList.remove('show'); f2.textContent = '';
+            f3.classList.remove('show'); f3.textContent = '';
+            f4.classList.remove('show'); f4.textContent = '';
+            f5.classList.remove('show'); f5.textContent = '';
+
+            var allBtns = document.querySelectorAll('.option-btn');
+            for (var i = 0; i < allBtns.length; i++) {
+                allBtns[i].disabled = false;
+                allBtns[i].style.opacity = '1';
+            }
+            currentQ = 1;
+            gameStarted = false;
+            gameArea.classList.remove('active');
+            startBtn.textContent = '❤️';
+        });
+
+        resetBtn.addEventListener('touchstart', function(e) {
+            // Для iPhone
+        });
+
+        console.log('❤️ Игра загружена для iPhone!');
+    })();
+</script>
+
+</body>
+</html>
